@@ -1,0 +1,22 @@
+[package]
+name = "xiaobots"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+xiaobots-runtime = { path = "../../crates/runtime" }
+xiaobots-jetcar = { path = "../../crates/jetcar" }
+xiaobots-data = { path = "../../crates/collection" }
+xiaobots-camera = { path = "../../crates/camera" }
+serde.workspace = true
+serde_json.workspace = true
+clap = { version = "4.5", features = ["derive"] }
+signal-hook = "0.3"
+sha2 = "0.10"
+
+[lints]
+workspace = true
+
+[build-dependencies]
+sha2 = "0.10"

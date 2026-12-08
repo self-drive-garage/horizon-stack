@@ -1,0 +1,15 @@
+{
+  "version": "xiaobots.sft-export.v1",
+  "build_revision": "fixture-v1",
+  "observation_contract": "ordered-mono8-fixture-v1",
+  "action_contract": "ground-speed-steering-v1",
+  "clock_domain": "host_monotonic",
+  "observation_history_ns": 200000000,
+  "max_camera_skew_ns": 50000000,
+  "streams": [{"topic": "/camera/front", "schema": "xiaobots.record.v1", "sensor_id": "front", "frames": 1, "max_age_ns": 200000000}],
+  "label_stage": "selected",
+  "label_frame": "vehicle",
+  "label_fields": {"speed": "m/s", "steering": "rad"},
+  "allowed_sources": ["controller"],
+  "require_input_lineage": true
+}

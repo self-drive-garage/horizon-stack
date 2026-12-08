@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "name": "jetcar-calibrated-live",
+  "robot": "jetcar",
+  "mode": "live",
+  "actuation_enabled": false,
+  "groups": [
+    {
+      "name": "operator",
+      "workers": 1,
+      "queue_capacity": 8
+    },
+    {
+      "name": "policy",
+      "workers": 1,
+      "queue_capacity": 8
+    },
+    {
+      "name": "gateway",
+      "workers": 1,
+      "queue_capacity": 8
+    }
+  ],
+  "topics": [
+    {
+      "name": "/operator",
+      "message_type": "operator",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/jetcar/feedback",
+      "message_type": "jetcar_feedback",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/authority",
+      "message_type": "authority",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/action/selected",
+      "message_type": "selected",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/jetcar/control",
+      "message_type": "jetcar_control",
+      "delivery": {
+        "kind": "latest"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "operator",
+      "component": "source.gamepad",
+      "group": "operator",
+      "inputs": {},
+      "outputs": {
+        "operator": "/operator"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 10000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 10000000,
+        "deadline_ns": 20000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "gamepad_device": "/dev/input/by-id/REPLACE_WITH_VERIFIED_GAMEPAD-event-joystick",
+        "hardware_config": "../deployments/jetcar/config/hardware.json"
+      }
+    },
+    {
+      "name": "policy",
+      "component": "control.ackermann",
+      "group": "policy",
+      "inputs": {
+        "operator": "/operator",
+        "authority": "/authority",
+        "feedback": "/jetcar/feedback"
+      },
+      "outputs": {
+        "control": "/jetcar/control"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 10000000
+      },
+      "dependencies": [
+        {
+          "component": "gateway",
+          "delayed": true
+        }
+      ],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 10000000,
+        "deadline_ns": 20000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "hardware_config": "../deployments/jetcar/config/hardware.json"
+      }
+    },
+    {
+      "name": "gateway",
+      "component": "gateway.jetcar_calibrated",
+      "group": "gateway",
+      "inputs": {
+        "operator": "/operator",
+        "control": "/jetcar/control"
+      },
+      "outputs": {
+        "feedback": "/jetcar/feedback",
+        "authority": "/authority",
+        "selected": "/action/selected"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 5000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 10000000,
+        "deadline_ns": 20000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "transport": "serial",
+        "selected_source": "policy",
+        "serial_device": "/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_DC:B4:D9:13:AA:F4-if00"
+      }
+    }
+  ],
+  "metadata": {
+    "purpose": "UNCOMMISSIONED live example; actuation capability is disabled.",
+    "behavior": "Calibrated rear-axle Ackermann wheel-speed control with encoder feedback and wheel PID.",
+    "timing": "Periods and budgets are soft scheduling policies, not hard real-time guarantees.",
+    "operations": "Inspect only until local device paths, controller identity and operating permissions are verified. See docs/jetcar.md.",
+    "configuration": "Intentionally fails strict inspection until the hardware_config template is replaced by measured values and evidence. Never mark placeholders verified."
+  }
+}

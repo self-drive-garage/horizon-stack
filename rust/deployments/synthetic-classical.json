@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "name": "synthetic-classical",
+  "robot": "jetcar_test_fixture",
+  "mode": "simulation",
+  "actuation_enabled": false,
+  "groups": [
+    {
+      "name": "sensors",
+      "workers": 1,
+      "queue_capacity": 16
+    },
+    {
+      "name": "perception",
+      "workers": 2,
+      "queue_capacity": 16
+    },
+    {
+      "name": "planning",
+      "workers": 1,
+      "queue_capacity": 16
+    },
+    {
+      "name": "control",
+      "workers": 1,
+      "queue_capacity": 16
+    },
+    {
+      "name": "gateway",
+      "workers": 1,
+      "queue_capacity": 16
+    },
+    {
+      "name": "inference",
+      "workers": 1,
+      "queue_capacity": 16
+    }
+  ],
+  "topics": [
+    {
+      "name": "/camera/front",
+      "message_type": "image",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/observation",
+      "message_type": "observation",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/scene",
+      "message_type": "scene",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/state",
+      "message_type": "state",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/trajectory",
+      "message_type": "trajectory",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/candidate/classical",
+      "message_type": "candidate",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/operator",
+      "message_type": "operator",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/authority",
+      "message_type": "authority",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/action/selected",
+      "message_type": "selected",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "camera",
+      "component": "source.synthetic_image",
+      "group": "sensors",
+      "inputs": {},
+      "outputs": {
+        "image": "/camera/front"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 50000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "sensor_id": "front"
+      }
+    },
+    {
+      "name": "assemble",
+      "component": "observation.assemble",
+      "group": "perception",
+      "inputs": {
+        "front": "/camera/front"
+      },
+      "outputs": {
+        "observation": "/observation"
+      },
+      "trigger": {
+        "kind": "on_inputs"
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "contract": "ordered-mono8-fixture-v1",
+        "instruction": "synthetic straight-line demonstration"
+      }
+    },
+    {
+      "name": "perception",
+      "component": "perception.brightness_centroid",
+      "group": "perception",
+      "inputs": {
+        "observation": "/observation"
+      },
+      "outputs": {
+        "scene": "/scene"
+      },
+      "trigger": {
+        "kind": "on_inputs"
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {}
+    },
+    {
+      "name": "state",
+      "component": "state.synthetic",
+      "group": "perception",
+      "inputs": {
+        "observation": "/observation"
+      },
+      "outputs": {
+        "state": "/state"
+      },
+      "trigger": {
+        "kind": "on_inputs"
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {}
+    },
+    {
+      "name": "planner",
+      "component": "planning.centroid_demo",
+      "group": "planning",
+      "inputs": {
+        "scene": "/scene",
+        "state": "/state"
+      },
+      "outputs": {
+        "trajectory": "/trajectory"
+      },
+      "trigger": {
+        "kind": "on_inputs"
+      },
+      "dependencies": [
+        {
+          "component": "perception",
+          "delayed": false
+        },
+        {
+          "component": "state",
+          "delayed": false
+        }
+      ],
+      "input_selection": "same_observation",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {}
+    },
+    {
+      "name": "controller",
+      "component": "control.trajectory_follower",
+      "group": "control",
+      "inputs": {
+        "trajectory": "/trajectory",
+        "authority": "/authority"
+      },
+      "outputs": {
+        "candidate": "/candidate/classical"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 10000000
+      },
+      "dependencies": [
+        {
+          "component": "gateway",
+          "delayed": true
+        }
+      ],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {}
+    },
+    {
+      "name": "operator",
+      "component": "source.synthetic_operator",
+      "group": "sensors",
+      "inputs": {},
+      "outputs": {
+        "operator": "/operator"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 10000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {}
+    },
+    {
+      "name": "gateway",
+      "component": "gateway.virtual",
+      "group": "gateway",
+      "inputs": {
+        "candidate": "/candidate/classical",
+        "operator": "/operator"
+      },
+      "outputs": {
+        "authority": "/authority",
+        "selected": "/action/selected"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 2000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "source": "controller"
+      }
+    }
+  ],
+  "metadata": {
+    "purpose": "Hardware-free framework and collection verification; not a commissioned driving policy."
+  }
+}

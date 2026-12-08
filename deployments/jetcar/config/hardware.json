@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "kind": "hardware",
+  "note": "UNVERIFIED template. Replace nulls with measurements, record provenance, and verify each section before live arming.",
+  "geometry": {
+    "wheelbase_m": null, "rear_track_m": null, "wheel_radius_m": null,
+    "verified": false, "source": null
+  },
+  "encoders": {
+    "left_counts_per_revolution": null, "right_counts_per_revolution": null,
+    "left_sign": null, "right_sign": null, "maximum_measured_speed_mps": null,
+    "maximum_sample_interval_us": null, "verified": false, "source": null
+  },
+  "steering": {"points": [], "verified": false, "source": null},
+  "wheel_pid": {
+    "kp": null, "ki": null, "kd": null, "maximum_integral": null,
+    "verified": false, "source": null
+  },
+  "limits": {
+    "speed_mps": null, "acceleration_mps2": null, "steering_rad": null,
+    "steering_rate_radps": null, "wheel_speed_mps": null, "motor_demand": null,
+    "verified": false, "source": null
+  },
+  "timing": {
+    "command_timeout_ns": null, "feedback_timeout_ns": null,
+    "maximum_tick_interval_ns": null
+  },
+  "hardware_verification": {
+    "wiring": false, "power": false, "motor_controller": false, "independent_stop": false,
+    "source": null
+  },
+  "gamepad": {
+    "speed_axis": null, "steering_axis": null, "deadman_button": 313,
+    "arm_button": null, "reset_button": null, "invert_speed": false,
+    "invert_steering": false, "deadzone": null, "verified": false,
+    "source": "Owner selected PS5 R2 hold-to-drive on 2026-11-07: Linux BTN_TR2=313 with hid_playstation. Remaining mappings and calibration are unverified."
+  }
+}

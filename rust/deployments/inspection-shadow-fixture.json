@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "name": "inspection-shadow-fixture",
+  "robot": "inspection_test_fixture",
+  "mode": "simulation",
+  "actuation_enabled": false,
+  "groups": [
+    {
+      "name": "sensors",
+      "workers": 1,
+      "queue_capacity": 4
+    },
+    {
+      "name": "perception",
+      "workers": 1,
+      "queue_capacity": 4
+    },
+    {
+      "name": "inference",
+      "workers": 1,
+      "queue_capacity": 4
+    }
+  ],
+  "topics": [
+    {
+      "name": "/camera/inspection",
+      "message_type": "image",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/observation",
+      "message_type": "observation",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    },
+    {
+      "name": "/candidate/shadow",
+      "message_type": "candidate",
+      "delivery": {
+        "kind": "bounded",
+        "capacity": 16,
+        "overflow": "drop_newest"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "camera",
+      "component": "source.synthetic_image",
+      "group": "sensors",
+      "inputs": {},
+      "outputs": {
+        "image": "/camera/inspection"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 100000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "sensor_id": "inspection"
+      }
+    },
+    {
+      "name": "assemble",
+      "component": "observation.assemble",
+      "group": "perception",
+      "inputs": {
+        "inspection": "/camera/inspection"
+      },
+      "outputs": {
+        "observation": "/observation"
+      },
+      "trigger": {
+        "kind": "on_inputs"
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {}
+    },
+    {
+      "name": "fixture-policy",
+      "component": "policy.fixture",
+      "group": "inference",
+      "inputs": {
+        "observation": "/observation"
+      },
+      "outputs": {
+        "candidate": "/candidate/shadow"
+      },
+      "trigger": {
+        "kind": "on_inputs"
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 20000000,
+        "deadline_ns": 60000000,
+        "max_input_age_ns": 200000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "shadow": true
+      }
+    }
+  ],
+  "metadata": {
+    "purpose": "Different component subset and robot identity; no commissioned marine controller or actuator contract."
+  }
+}

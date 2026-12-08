@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "name": "jetcar-manual-simulation",
+  "robot": "jetcar",
+  "mode": "simulation",
+  "actuation_enabled": false,
+  "groups": [
+    {
+      "name": "operator",
+      "workers": 1,
+      "queue_capacity": 8
+    },
+    {
+      "name": "policy",
+      "workers": 1,
+      "queue_capacity": 8
+    },
+    {
+      "name": "gateway",
+      "workers": 1,
+      "queue_capacity": 8
+    }
+  ],
+  "topics": [
+    {
+      "name": "/operator",
+      "message_type": "operator",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/jetcar/feedback",
+      "message_type": "jetcar_feedback",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/authority",
+      "message_type": "authority",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/action/selected",
+      "message_type": "selected",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/jetcar/candidate",
+      "message_type": "candidate",
+      "delivery": {
+        "kind": "latest"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "operator",
+      "component": "source.jetcar_synthetic",
+      "group": "operator",
+      "inputs": {},
+      "outputs": {
+        "operator": "/operator"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 10000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 10000000,
+        "deadline_ns": 20000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "duration_ns": 3000000000
+      }
+    },
+    {
+      "name": "policy",
+      "component": "teleop.jetcar_manual",
+      "group": "policy",
+      "inputs": {
+        "operator": "/operator",
+        "authority": "/authority"
+      },
+      "outputs": {
+        "candidate": "/jetcar/candidate"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 2000000
+      },
+      "dependencies": [
+        {
+          "component": "gateway",
+          "delayed": true
+        }
+      ],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 10000000,
+        "deadline_ns": 20000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {}
+    },
+    {
+      "name": "gateway",
+      "component": "gateway.jetcar_manual",
+      "group": "gateway",
+      "inputs": {
+        "operator": "/operator",
+        "candidate": "/jetcar/candidate"
+      },
+      "outputs": {
+        "feedback": "/jetcar/feedback",
+        "authority": "/authority",
+        "selected": "/action/selected"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 2000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 10000000,
+        "deadline_ns": 20000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "transport": "simulated",
+        "selected_source": "policy"
+      }
+    }
+  ],
+  "metadata": {
+    "purpose": "Hardware-free protocol and control example; simulated demands never reach hardware.",
+    "behavior": "Raw commissioning: equal motor demands, open-loop steering.",
+    "timing": "Periods and budgets are soft scheduling policies, not hard real-time guarantees."
+  }
+}

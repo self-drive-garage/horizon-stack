@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "name": "jetcar-probe-camera-live",
+  "robot": "jetcar",
+  "mode": "live",
+  "actuation_enabled": false,
+  "groups": [
+    {
+      "name": "probe",
+      "workers": 1,
+      "queue_capacity": 8
+    },
+    {
+      "name": "camera",
+      "workers": 1,
+      "queue_capacity": 8
+    },
+    {
+      "name": "operator",
+      "workers": 1,
+      "queue_capacity": 8
+    }
+  ],
+  "topics": [
+    {
+      "name": "/jetcar/feedback",
+      "message_type": "jetcar_feedback",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/camera/camarray_composite",
+      "message_type": "image",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/camera/status",
+      "message_type": "json",
+      "delivery": {
+        "kind": "latest"
+      }
+    },
+    {
+      "name": "/operator",
+      "message_type": "operator",
+      "delivery": {
+        "kind": "latest"
+      }
+    }
+  ],
+  "components": [
+    {
+      "name": "probe",
+      "component": "hardware.jetcar_probe",
+      "group": "probe",
+      "inputs": {},
+      "outputs": {
+        "feedback": "/jetcar/feedback"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 10000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 10000000,
+        "deadline_ns": 20000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "transport": "serial",
+        "serial_device": "/dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_DC:B4:D9:13:AA:F4-if00",
+        "duration_ns": 10000000000
+      }
+    },
+    {
+      "name": "camera",
+      "component": "source.v4l2",
+      "group": "camera",
+      "inputs": {},
+      "outputs": {
+        "image": "/camera/camarray_composite",
+        "status": "/camera/status"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 10000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 5100000000,
+        "deadline_ns": 5200000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "device": "/dev/video0",
+        "sensor_id": "camarray_composite",
+        "calibration_revision": "",
+        "startup_timeout_ms": 5000,
+        "stop_timeout_ms": 500,
+        "profile": "arducam_b0388_r39_1080p"
+      }
+    },
+    {
+      "name": "operator",
+      "component": "source.dualsense",
+      "group": "operator",
+      "inputs": {},
+      "outputs": {
+        "operator": "/operator"
+      },
+      "trigger": {
+        "kind": "periodic",
+        "period_ns": 10000000
+      },
+      "dependencies": [],
+      "input_selection": "latest",
+      "timing": {
+        "execution_budget_ns": 10000000,
+        "deadline_ns": 20000000,
+        "max_input_age_ns": 100000000,
+        "overrun": "discard"
+      },
+      "parameters": {
+        "controller_mac": "0c:27:56:6b:67:2f"
+      }
+    }
+  ],
+  "metadata": {
+    "purpose": "No-motion live recording: camera bytes, driver metadata, optional controller state and HELLO/POLL-only MCU feedback.",
+    "actuation": "No motion gateway, command input, ARM or ACTUATE path exists in this graph. HELLO establishes a disarmed session.",
+    "camera": "Explicit arducam_b0388_r39_1080p profile; 1920x1080 is the combined 2x2 CamArray image, not each camera. View order and optical calibration are unknown.",
+    "operator": "Disconnected DualSense publishes unhealthy telemetry; it cannot command the MCU.",
+    "qualification": "No motion or learned-policy qualification is implied. See docs/jetcar.md before hardware access."
+  }
+}
